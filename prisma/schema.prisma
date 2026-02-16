@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name      String 
+  email        String        @unique
+  password     String
+  plan         String        @default("free") // free, pro, enterprise
+  credits      Int           @default(0)
+  role      String   @default("USER")
+  content      Content[]
+  sessions     Session[]
+  usageLogs    UsageLog[]
+  subscription Subscription?
+  createdAt    DateTime      @default(now())
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  refreshToken String
+  userAgent    String?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Content {
+  id        String   @id @default(uuid())
+  userId    String
+  prompt    String
+  result    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model UsageLog {
+  id        String   @id @default(uuid())
+  userId    String
+  prompt    String
+  result    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Subscription {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  plan      String
+  status    String
+  startDate DateTime
+  endDate   DateTime
+
+  user User @relation(fields: [userId], references: [id])
+}
